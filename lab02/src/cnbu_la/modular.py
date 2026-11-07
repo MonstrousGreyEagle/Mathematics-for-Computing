@@ -39,6 +39,7 @@ def inverse_mod(A,n):
     """Return A inverse modulo n. Raises: NotInvertibleError with det/gcd. Cost: O(size!).
 Pre: Inputs satisfy the operation's mathematical domain and shape.
 Post: Returns the result of the stated operation."""
+    if n<=1: raise ValueError("modulus must exceed one")
     d=det_int(A); g=math.gcd(d,n)
     if g!=1: raise NotInvertibleError(f"det={d}, gcd(det,n)={g}; matrix is not invertible modulo {n}")
     inv=pow(d,-1,n); return [[(inv*x)%n for x in row] for row in adjugate(A)]
@@ -48,6 +49,7 @@ def gauss_jordan_mod(A,n):
     """Naive Gauss-Jordan using unit pivots only. Raises: ValueError if no unit pivot. Cost: O(n^3).
 Pre: Inputs satisfy the operation's mathematical domain and shape.
 Post: Returns the result of the stated operation."""
+    if n<=1: raise ValueError("modulus must exceed one")
     size=len(A)
     if any(len(r)!=size for r in A): raise ValueError("matrix must be square")
     R=[[x%n for x in row]+[int(i==j) for j in range(size)] for i,row in enumerate(A)]
@@ -66,6 +68,7 @@ def count_invertible_2x2(n):
 Pre: Inputs satisfy the operation's mathematical domain and shape.
 Post: Returns the result of the stated operation.
 Raises: ValueError for invalid input when applicable; otherwise none."""
+    if n<=1: raise ValueError("modulus must exceed one")
     return sum(math.gcd((a*d-b*c),n)==1 for a in range(n) for b in range(n) for c in range(n) for d in range(n))
 
 
@@ -74,6 +77,7 @@ def count_involutory_2x2(n):
 Pre: Inputs satisfy the operation's mathematical domain and shape.
 Post: Returns the result of the stated operation.
 Raises: ValueError for invalid input when applicable; otherwise none."""
+    if n<=1: raise ValueError("modulus must exceed one")
     return sum((a*a+b*c-1)%n==0 and (a*b+b*d)%n==0 and (c*a+d*c)%n==0 and (c*b+d*d-1)%n==0
                for a in range(n) for b in range(n) for c in range(n) for d in range(n))
 
@@ -83,6 +87,7 @@ def count_gl2_formula(n):
 Pre: Inputs satisfy the operation's mathematical domain and shape.
 Post: Returns the result of the stated operation.
 Raises: ValueError for invalid input when applicable; otherwise none."""
+    if n<=1: raise ValueError("modulus must exceed one")
     rem=n; result=1; p=2
     while p*p<=rem:
         if rem%p==0:

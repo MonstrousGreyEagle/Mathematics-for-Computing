@@ -141,6 +141,9 @@ def coordinates(v,basis):
     """Return unique coordinates of v in basis. Raises: ValueError when not a basis representation. Cost: elimination complexity.
 Pre: Inputs satisfy the operation's mathematical domain and shape.
 Post: Returns the result of the stated operation."""
+    if not basis:
+        if all(x==0 for x in v): return []
+        raise ValueError("coordinates are not unique")
     from .matrices import transpose
     sol=solve(transpose(basis),v)
     if sol.status!="unique": raise ValueError("coordinates are not unique")

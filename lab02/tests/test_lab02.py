@@ -37,6 +37,8 @@ def test_matrix_transform_and_system_checkpoints():
     assert inverse([[4,7],[2,6]])==[[Fraction(3,5),Fraction(-7,10)],[Fraction(-1,5),Fraction(2,5)]]
     assert dependency([[1,2,3],[4,5,6],[7,8,9]])==[1,-2,1]
     assert coordinates([3,5],[[1,1],[1,-1]])==[4,-1]
+    assert coordinates([0,0],[])==[]
+    with pytest.raises(ValueError): coordinates([1,0],[])
     assert len(null_space([[1,2,3],[2,4,6]]))==2
 
 
@@ -56,8 +58,11 @@ def test_applications_and_modular_cipher():
     assert decrypt('HIAT',[[3,3],[2,5]])=='HELP'
     assert known_plaintext_attack('HELP','HIAT',2)==[[3,3],[2,5]]
     with pytest.raises(NotInvertibleError,match='gcd'): encrypt('HELLO',[[2,4],[1,2]])
+    with pytest.raises(ValueError,match='multiple'): decrypt('ABC',[[3,3],[2,5]])
+    with pytest.raises(ValueError): known_plaintext_attack('A','A',0)
     assert count_invertible_2x2(2)==6 and count_invertible_2x2(13)==26208
     assert [count_involutory_2x2(n) for n in (2,13,26)]==[4,184,736]
+    with pytest.raises(ValueError): count_invertible_2x2(1)
 
 
 def test_remaining_handout_checkpoints():

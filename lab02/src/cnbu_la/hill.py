@@ -56,6 +56,8 @@ def decrypt(ciphertext,K):
     """Decrypt ciphertext using K inverse. Raises: NotInvertibleError for unusable keys. Cost: O(m! + blocks*m^2).
 Pre: Inputs satisfy the operation's mathematical domain and shape.
 Post: Returns the result of the stated operation."""
+    m=len(K)
+    if m==0 or len(to_numbers(ciphertext))%m: raise ValueError("ciphertext length must be a multiple of key size")
     return _transform(ciphertext,inverse_mod(K,26))
 
 
@@ -63,6 +65,7 @@ def known_plaintext_attack(plain,cipher,m):
     """Recover an m by m Hill key from consecutive invertible plaintext windows. Raises: ValueError if none. Cost: O(windows*m!).
 Pre: Inputs satisfy the operation's mathematical domain and shape.
 Post: Returns the result of the stated operation."""
+    if m<=0: raise ValueError("key size must be positive")
     Pnums=to_numbers(plain); Cnums=to_numbers(cipher)
     if len(Cnums)%m or len(Cnums)!=((len(Pnums)+m-1)//m)*m: raise ValueError("plaintext/ciphertext lengths differ")
     ps=blocks(Pnums,m); cs=blocks(Cnums,m)
