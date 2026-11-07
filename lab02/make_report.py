@@ -10,7 +10,7 @@ PDF=REPORT/'report.pdf'
 
 def main():
     template=TEX.read_text(encoding='utf-8')
-    commit=subprocess.check_output(['git','rev-parse','--short','HEAD'],cwd=ROOT,text=True).strip()
+    commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     template=re.sub(r'(Source commit: \\texttt\{)[^}]+(\})',rf'\g<1>{commit}\g<2>',template)
     TEX.write_text(template,encoding='utf-8')
     tectonic=shutil.which('tectonic') or str(Path.home()/'.local/bin/tectonic')
