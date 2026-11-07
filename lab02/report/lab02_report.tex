@@ -1,0 +1,92 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.65cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\title{CNBU101 Lab 02\\Vector Spaces, Matrices and Linear Systems}
+\author{Student edition implementation report}
+\date{Weeks 05--06 \quad Source commit: \texttt{03e2001}}
+\begin{document}
+\maketitle
+\textbf{Reproducibility.} Python 3.10+; run \texttt{make test}, \texttt{make experiments}, and \texttt{make report}. Core code uses lists and \texttt{Fraction}; NumPy is used only for Hilbert condition numbers. The experiment seed is 3. The source commit identifies the implementation snapshot used to generate this report.
+
+\section*{Results summary}
+\begin{center}\small
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule Part & Checkpoints & Part & Checkpoints\\ \midrule
+A & $\operatorname{rank}=2$, dependence $(1,-2,1)$; coordinates $(4,-1)$ & B & $(\| (3,-4)\|_1,\|\cdot\|_2,\|\cdot\|_\infty)=(7,5,4)$\\
+B & $\cos=0.97463$, angle $12.93^\circ$; Hamming $2$ & C & $F_{10}=55$; determinants $6,1,-1$\\
+D & unique $(2,3,-1)$, determinant $-1$; inverse determinant $10$ & E & flows $(200,0,200,0)+t(1,1,1,1)$\\
+E & SHA example $122/256$ changed bits; mean about $128/256$ & F & HELP $\mapsto$ HIAT; inverse $\begin{bmatrix}15&17\\20&9\end{bmatrix}$\\
+F & $|GL_2(\mathbb F_2)|=6$, $|GL_2(\mathbb F_{13})|=26208$ & G & $|GL_2(\mathbb Z_{26})|=157248$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Experiments}
+\textbf{B.3--B.4.} For $q=(0,0)$, A is closest in $L_1$ (3 versus 4), while B wins in $L_2$ (2.83 versus 3) and $L_\infty$ (2 versus 3). The handout checkpoint disagreements are 10.1\% ($L_1/L_2$), 10.7\% ($L_2/L_\infty$), 19.9\% ($L_1/L_\infty$), and 26.4\% ($L_2$/cosine); this implementation's seeded uniform-square sample gives 10.1\%, 8.6\%, 18.1\%, and 45.5\%. In high dimensions mean absolute cosine and relative distance contrast shrink: handout checkpoints are 0.642 at $n=2$, 0.124 at $n=50$, 0.025 at $n=1000$, and 0.093 contrast at $n=1000$; this run gives 0.608, 0.116, 0.0238, and 0.099. Nearest-neighbour distances become less distinctive, so embedding search needs dimensionality-aware representations or learned relevance rather than raw distance alone. The scale $\sqrt{2/(\pi n)}$ follows the approximately normal inner product of independent isotropic unit vectors.
+
+\begin{figure}[ht]\centering\includegraphics[width=.47\linewidth]{../figures/unit_balls.pdf}\includegraphics[width=.47\linewidth]{../figures/high_dim_geometry.pdf}\caption{Unit balls and high-dimensional cosine concentration.}\end{figure}
+
+\textbf{C.3.} Signed area scales by $\det M$: measured ratios are $1,3,1,-1,0,-2$ for rotation, scaling, shear, reflection, projection, and the specified matrix. A negative determinant reverses orientation; projection has determinant zero and collapses area, so it has no inverse. The figure also shows the shape changes.
+
+\textbf{D.3.} Exact Hilbert solutions have zero error. Floating point degrades rapidly as the condition number magnifies roundoff: at $n=10$ the observed error is about $7.9\times10^{-4}$ and at $n=11$ it exceeds one. Exact fractions avoid roundoff but numerator and denominator sizes grow quickly; floating point remains practical for large systems.
+
+\textbf{E.3 and F.4.} SHA-256 changed 122 of 256 bits for the specified bit flip; over 2000 seeded trials the sample mean is 128.09 bits. A linear map changes a fixed output column for each input-bit flip, exposing predictable algebraic structure. The Hill experiment confirms $E(\text{MATH})+E(\text{CODE})=\text{GUVV}$, the ciphertexts differ only in the fifth block for the changed plaintext, and the known-plaintext attack recovers the 3 by 3 key from the first nine letters. The CSV table confirms the CRT formula for every modulus 2--30.
+
+\begin{figure}[ht]\centering\includegraphics[width=.47\linewidth]{../figures/transforms.pdf}\includegraphics[width=.38\linewidth]{../figures/avalanche.pdf}\caption{Plane maps and SHA-256 bit-change distribution.}\end{figure}
+
+\textbf{G.} Brute force gives 4 involutions modulo 2, 184 modulo 13, and 736 modulo 26. Restricting to involutory keys reduces the full invertible-key space substantially (736 versus 157248 modulo 26), so it weakens key-space security.
+
+\section*{Checkpoint values from the implementation}
+\small
+\textbf{A.2--A.4:} $\operatorname{lin\_comb}([2,-1],[(1,0,2),(3,1,-1)])=(-1,-1,5)$; dot product $32$; sparse vector $\{2:3,4:1\}$; packed XOR $1101_2$; bag of words $(2,1,0,1)$. For the dependent triple, rank $2$ and dependence $(1,-2,1)$; coordinates $(4,-1)$. Colour distances are $1,1,2$ for integer labels and $\sqrt2,\sqrt2,\sqrt2$ for one-hot.\\
+\textbf{B.2--B.4:} norms $(7,5,4)$; cosine $32/\sqrt{14\cdot77}=0.97463$, angle $12.93^\circ$; Hamming distance $2$; projection $(2,2,2)$. Nearest points: A in $L_1$, B in $L_2,L_\infty$. Handout disagreement rates $10.1\%,10.7\%,19.9\%,26.4\%$; mean absolute cosine $0.642,0.124,0.025$ for dimensions $2,50,1000$; contrast $0.093$ at $1000$.\\
+\textbf{C.2--C.4:} matrix of $T_1$ is $\begin{bmatrix}1&1\\2&0\end{bmatrix}$; $R_{90}(1,0)=(0,1)$; determinants $6,1,-1$; Fibonacci entry $55$. Area ratios $1,3,1,-1,0,-2$. The rank-nullity example has rank $1$, column basis $(1,2)^T$, and null basis $(-2,1,0),(-3,0,1)$; projection $P^2=P$.\\
+\textbf{D.2--D.3:} unique solution $(2,3,-1)$ and determinant $-1$; inconsistent system status none; infinite-system particular $(6,0,0)$ with null basis $(-2,1,0),(-3,0,1)$; inverse $\begin{bmatrix}3/5&-7/10\\-1/5&2/5\end{bmatrix}$ and determinant $10$. Hilbert exact error is zero; float error is $1.1\times10^{-13}$ at $n=4$, $7.9\times10^{-4}$ at $n=10$, and greater than 1 at $n=11$; condition number at 11 is approximately $5.2\times10^{14}$.\\
+\textbf{E.1--E.3:} undirected graph $A^2$ diagonal $(2,3,3,2)$; $(A^3)_{03}=2$; triangle count 2; shortest paths are 2, 3, and 4 hops for the stated queries. Flow family $(200,0,200,0)+t(1,1,1,1)$, minimum at $t=0$. Dense layer output $(0,4)$; linear fit $(0,11/10)$; quadratic fit $(1,0,1)$; most similar profile Binh with cosine $40/42$. Hamming codeword $(1,0,1,1,0,1,0)$; syndrome $(0,1,1)$ corrects bit 2. SHA example 122 changed bits and mean 127.7 per the handout checkpoint.\\
+\textbf{F.2--F.4:} HELP encrypts to HIAT and decrypts back; inverse key $\begin{bmatrix}15&17\\20&9\end{bmatrix}$. The 3 by 3 key has determinant $25$ mod 26, maps ACT to POH and CAT to FIN, inverse $\begin{bmatrix}8&5&10\\21&8&21\\21&12&8\end{bmatrix}$. Noninvertible HELLO key raises with gcd 2. Counts modulo 2 and 13 are 6 and 26208. HELP/HIAT attack has determinant 9 and recovers $\begin{bmatrix}3&3\\2&5\end{bmatrix}$. Linearity gives GUVV; changed plaintext ciphertexts are FRFMKCFRJGBF and FRFMKCFRRCBF; the 3 by 3 ciphertext is NIFUPYWUBHAFAGBXEHMULLBF.\\
+\textbf{G.1--G.2:} prime-field counts at $2,3,5,7,13$ are $6,48,480,2016,26208$; modulo 26 count is 157248. Involutions modulo 2, 13, and 26 are $4,184,736$; formula checks at 3, 5, 7, and 11 are $14,32,58,134$.
+\normalsize
+
+\appendix
+\section{Academic solutions}
+\subsection{A: vector spaces and representations}
+For A.1, $W_1=\ker[1\ 2\ -1]$ and $W_4=\operatorname{span}\{(1,2,3)\}$ are subspaces. $W_2$ excludes zero; $W_3$ contains $(1,0,0)$ and $(0,1,0)$ but not their sum; $W_5$ is not closed under negative scaling. For any matrix $A$, $A0=0$, and $Au=Av=0$ implies $A(u+v)=0$ and $A(cu)=cAu=0$, proving $N(A)$ is a subspace and settling $W_1$. In $\mathbb F_2^n$, even-weight vectors form $\ker(1,\ldots,1)$; a basis is $e_i+e_n$ for $1\le i<n$, giving dimension $n-1$ and $2^{n-1}$ words. These parity vectors express even-degree constraints in network incidence.
+
+The document example stores 50,000 dense numbers or 120 nonzero sparse entries. Sparse dot costs $O(120)$ against a dense vector and $O(\min(k_1,k_2))$ when both maps are sparse. XOR is coordinatewise addition modulo 2; scalar multiplication is identity for scalar 1 and zero for scalar 0. If columns of $V$ are $v_i$, then $Vc=0$ has only $c=0$ exactly when the columns are independent, equivalently $\operatorname{rank}V=k$. Membership in their span is exactly consistency of $Vc=w$. For the three colours, integer encoding gives distances 1, 1, 2; one-hot gives $\sqrt2$ for every distinct pair. Integer labels invent an order. One-hot costs 10,000 coordinates; sparse storage keeps just one index-value pair.
+
+\subsection{B: geometry}
+For $v\ne0$, $f(t)=\|u-tv\|_2^2$ is nonnegative; its discriminant is nonpositive, yielding $(u\cdot v)^2\le\|u\|_2^2\|v\|_2^2$, with equality precisely for dependent vectors (including zero). Expanding $\|u+v\|_2^2$ and applying this bound proves the Euclidean triangle inequality. It also bounds cosine in $[-1,1]$, so the angle is real-valued. Coordinatewise, $\|x\|_\infty\le\|x\|_2\le\|x\|_1\le\sqrt n\|x\|_2\le n\|x\|_\infty$; the middle upper bound is Cauchy--Schwarz. The proposed half-quasinorm violates the triangle inequality: for $e_1,e_2$, its value on the sum is 4 while the two values sum to 2. Cosine must be clipped to $[-1,1]$ because floating-point roundoff can move a mathematically valid value slightly outside that interval before $\arccos$.
+
+Cosine is useful for document direction when length reflects document size; it is wrong when absolute magnitude represents demand or rating strength. In high dimensions, independent Gaussian directions have cosine of order $n^{-1/2}$ and $\mathbb E|\cos\theta|\approx\sqrt{2/(\pi n)}$; distance contrast also tends toward zero.
+
+\subsection{C: matrices and maps}
+$T_1$ is linear with matrix $\begin{bmatrix}1&1\\2&0\end{bmatrix}$; rotation is linear. $T_2$ fails $T(0)=0$, $T_3$ fails additivity due to $xy$, and $T_4$ fails scalar homogeneity for negative scalars. For linear $T$, write $x=\sum_j x_je_j$; then $T(x)=\sum_jx_jT(e_j)$, so the columns $T(e_j)$ form its matrix. Swap has matrix $\begin{bmatrix}0&1\\1&0\end{bmatrix}$; summing coordinates is $[1\ 1\ 1]$; a 90-degree rotation is $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$. The expression \texttt{[[0]*n]*m} aliases every row to the same list; mutating one row mutates all, so rows must be separately allocated.
+
+For $A=\begin{bmatrix}1&2&3\\2&4&6\end{bmatrix}$, rank is 1, a column-space basis is $(1,2)^T$, and a null-space basis is $(-2,1,0)^T,(-3,0,1)^T$; rank plus nullity is $1+2=3$. Projection onto $(1,1)$ is $P=\frac12\begin{bmatrix}1&1\\1&1\end{bmatrix}$; $P^2=P$, its image is the line spanned by $(1,1)$, and its kernel is spanned by $(1,-1)$.
+
+\subsection{D: composition and elimination}
+$(S\circ T)(x)=B(Ax)=(BA)x$, so $(AB)C=A(BC)$ because both represent the same threefold composition on every vector. Multiplying rotation matrices yields $R_\alpha R_\beta=R_{\alpha+\beta}$ and the sine/cosine addition identities. For $R=R_{90}$ and $F=\operatorname{diag}(1,-1)$, $RF=\begin{bmatrix}0&1\\1&0\end{bmatrix}$ and $FR=\begin{bmatrix}0&-1\\-1&0\end{bmatrix}$, reflections across $y=x$ and $y=-x$. Reversing a sequence of reversible actions reverses their order, hence $(AB)^{-1}=B^{-1}A^{-1}$.
+
+The unique checkpoint system solves to $(2,3,-1)$ with determinant $-1$. The inconsistent pair $x+y=2$, $2x+2y=5$ reduces to $0=1$. The rank-one system with rows $(1,2,3)$ and $(2,4,6)$ has particular solution $(6,0,0)$ and null basis $(-2,1,0),(-3,0,1)$. Cofactor expansion takes $\Theta(n!)$ determinant terms; elimination takes $\sum_{k=1}^{n-1}(n-k)^2\sim n^3/3$ multiplications. At $n=20$, factorial growth is already far beyond cubic growth. Solving by elimination avoids computing all inverse entries and then multiplying; it uses less work and storage for one right-hand side.
+
+\subsection{E: application models}
+\textbf{Networking.} The graph uses adjacency matrix $A$ on $\mathbb R^4$; $(A^k)_{ij}$ counts walks by induction, since length-$k+1$ walks split by their penultimate vertex and matrix multiplication sums those cases. The diagonal of $A^2$ gives degrees $(2,3,3,2)$; diagonal entries of $A^3$ count closed 3-walks, with trace 12 and two triangles. In the directed ring with shortcut the hop counts are 3 from 3 to 1 and 4 from 1 to 0. Flow conservation is an incidence system on $\mathbb R^4$: $x=(200,0,200,0)+t(1,1,1,1)$, $t\ge0$. A cycle incidence matrix has rank three, so one circulation parameter remains; minimum nonnegative traffic occurs at $t=0$.
+
+\textbf{AI/ML.} A dense layer is a map $x\mapsto\operatorname{ReLU}(Wx+b)$; the sample preactivation is $(-0.5,4)$ and output $(0,4)$. Least squares uses design matrix columns $(1,x)$ or $(1,x,x^2)$; the fits are $w=(0,11/10)$ and $(1,0,1)$. User profiles are vectors in $\mathbb R^4$; Binh is nearest to An by cosine, $40/42\approx0.952$. From $X^TXw=X^Ty$, rearrangement gives $X^T(y-Xw)=0$, exactly residual orthogonality to every column. Also $z^TX^TXz=\|Xz\|^2$, so $X^TX$ is invertible iff $X$ has independent columns. Two affine-free linear layers compose as $W_2W_1x+W_2b_1+b_2$, a single affine layer; this is matrix composition and closure of linear maps under composition.
+
+\textbf{Cybersecurity.} Messages and codewords lie in $\mathbb F_2^4$ and $\mathbb F_2^7$; $G=[I_4\ P]$, $H=[P^T\ I_3]$. Block multiplication gives $HG^T=P^T+P^T=0$ over $\mathbb F_2$, and syndrome is linear: $H(c+e)=Hc+He=He$. Each single-bit error has syndrome equal to a unique column of $H$, identifying the bit. Two-bit errors can have the syndrome of a third single-bit error, so correction may miscorrect. A linear hash obeys $h(x+y)=h(x)+h(y)$ and predictable differences expose its structure; Hill encryption is also linear and succumbs to known plaintext. AES retains nonlinear substitution (the S-box); without it, the rounds would be affine over $\mathbb F_{2^8}$ and vulnerable to linear algebra.
+
+\subsection{F: modular matrices and Hill cipher}
+Over any commutative ring the determinant is multiplicative and $K\operatorname{adj}(K)=\det(K)I$. If $\det K$ is a unit, multiplying the adjugate by its inverse gives a two-sided inverse. Conversely, if $KL=I$, then $\det(K)\det(L)=1$, so $\det K$ is a unit. CRT gives $|GL_2(\mathbb Z_{26})|=|GL_2(\mathbb F_2)||GL_2(\mathbb F_{13})|=6\cdot26208=157248$. For $B=\begin{bmatrix}2&13\\13&2\end{bmatrix}$, determinant is $-165\equiv17$ and inverse is $\begin{bmatrix}20&13\\13&20\end{bmatrix}$ modulo 26; a unit-pivot algorithm stalls on the first column, although row combinations can yield a unit pivot. Over a field every nonzero pivot is a unit. The matrix $\begin{bmatrix}2&4\\1&2\end{bmatrix}$ has determinant zero and maps distinct blocks $(0,0)^T$ and $(0,13)^T$ both to $(0,0)^T$ modulo 26.
+
+The 2 by 2 key maps HELP to HIAT and inverse is $\begin{bmatrix}15&17\\20&9\end{bmatrix}$. For the given 3 by 3 key determinant is 25 modulo 26; ACT maps to POH, CAT to FIN, and inverse is $\begin{bmatrix}8&5&10\\21&8&21\\21&12&8\end{bmatrix}$. Stacking known plaintext blocks as columns gives $C=KP$; when $P$ is invertible, $K=CP^{-1}$. At least $m$ blocks, or $m^2$ letters, are needed for an $m$ by $m$ key, with a suitable invertible window. For HELP/HIAT, $\det P=61\equiv9$ and the key is recovered. The Hill cipher's linearity reveals the key from known plaintext. AES MixColumns is linear but is combined with nonlinear S-boxes and key addition; removing the S-box leaves an affine cipher that can be solved with linear methods.
+
+\subsection{G: key counts and involutions}
+Over $\mathbb F_p$, the first column of an invertible 2 by 2 matrix has $p^2-1$ choices; the second must lie outside its span, giving $p^2-p$. Thus $|GL_2(\mathbb F_p)|=(p^2-1)(p^2-p)$, producing 6, 48, 480, 2016, and 26208 for $p=2,3,5,7,13$. Modulo $p^k$, invertibility is equivalent to determinant nonzero modulo $p$; each matrix modulo $p$ has $p^{4(k-1)}$ lifts, so $|GL_2(\mathbb Z_{p^k})|=p^{4(k-1)}|GL_2(\mathbb F_p)|$. CRT multiplication gives $|GL_2(\mathbb Z_n)|=n^4\prod_{p\mid n}(1-p^{-1})(1-p^{-2})$; for $n=26$ the result is 157248.
+
+For odd prime $p$, Cayley--Hamilton applied to $K^2=I$ shows eigenvalues lie in $\{1,-1\}$. Besides scalar $I$ and $-I$, the mixed-eigenspace matrices have trace 0 and determinant $-1$. Such matrices have form $\begin{bmatrix}a&b\\c&-a\end{bmatrix}$ with $a^2+bc=1$. For each $a\ne\pm1$, there are $p-1$ choices of nonzero $b$ and determined $c$; for $a=\pm1$, $bc=0$ has $2p-1$ choices each. Thus there are $p^2+p$ trace-zero solutions, plus $I,-I$, for $p^2+p+2$ involutions. This gives 14, 32, 58, 134 for $p=3,5,7,11$ and 184 at 13. The CRT makes the modulo-26 count $4\cdot184=736$, a small fraction of 157248 invertible keys.
+
+\end{document}

@@ -1,0 +1,5 @@
+metric_a,metric_b,disagreements,percent
+1,2,101,10.1
+2,inf,86,8.6
+1,inf,181,18.1
+2,cos,455,45.5

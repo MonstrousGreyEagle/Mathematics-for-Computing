@@ -1,0 +1,3 @@
+hash,trials,mean_changed_bits,output_bits
+SHA-256,2000,128.0885,256
+linear map,56,127.48214285714286,256
