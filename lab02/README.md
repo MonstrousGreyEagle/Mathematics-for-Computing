@@ -4,7 +4,18 @@ Implementation, experiments, and report for *Vector Spaces, Matrices and Linear 
 
 ## Setup and commands
 
-Use Python 3.10 or newer. Install dependencies with `make install`, then run `make test`, `make demo`, `make experiments`, and `make report`. Experiments regenerate CSVs in `data/` and plots in `figures/`. The report source is `report/lab02_report.tex`; `make report` compiles it to `report/report.pdf` with Tectonic.
+Use Python 3.10 or newer. Create an isolated environment and install dependencies:
+
+```sh
+python3 -m venv .venv
+make PYTHON=.venv/bin/python install
+make PYTHON=.venv/bin/python test
+make PYTHON=.venv/bin/python demo
+make PYTHON=.venv/bin/python experiments
+make PYTHON=.venv/bin/python report
+```
+
+Experiments regenerate CSVs in `data/` and plots in `figures/`. The report source is `report/lab02_report.tex`; `make report` compiles it to `report/report.pdf` with Tectonic.
 
 ## Layout
 
