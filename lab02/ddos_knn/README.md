@@ -1,8 +1,8 @@
 # CIC-IDS2017 distance metrics and KNN
 
 This folder contains the four steps for the CIC-IDS2017 Friday afternoon DDoS
-flow exercise. The dataset CSV is stored in this folder, and B0 finds it whether
-you run the script from the repository root or from inside `ddos_knn/`.
+flow exercise. The scripts read and write their CSVs beside the scripts, so you
+can launch them from any working directory.
 
 ## Run the workflow
 
@@ -10,17 +10,16 @@ From the repository root:
 
 ```sh
 python -m pip install -r ddos_knn/requirements.txt
-cd ddos_knn
-python B0_prepare_data.py
-python B1_scaling.py
-python B2_similarity.py
-python B3_knn.py
+python ddos_knn/B0_prepare_data.py
+python ddos_knn/B1_scaling.py
+python ddos_knn/B2_similarity.py
+python ddos_knn/B3_knn.py
 ```
 
 `B0_prepare_data.py` removes identifiers, constant columns, invalid and
-duplicate rows, keeps up to 5,000 flows per class, and makes a stratified 75/25
-train/test split. It writes `train.csv` and `test.csv` into the current
-directory. `B1_scaling.py` and `B2_similarity.py` use these files. `B3_knn.py`
+duplicate rows, keeps 50,000 flows per class, and makes a stratified 75/25
+train/test split. It writes `train.csv` and `test.csv` into `ddos_knn/`.
+`B1_scaling.py` and `B2_similarity.py` use these files. `B3_knn.py`
 compares k-nearest-neighbor models with `k = 5` using L1, L2, L3, L-infinity,
 and cosine distances.
 
@@ -59,8 +58,8 @@ best model may vary when input data or split changes.
 You can choose different split files, neighbor count, seed, or chart path:
 
 ```sh
-python B3_knn.py --train train.csv --test test.csv --neighbors 5 --seed 0 \
-  --output taskB_knn_results.png
+python ddos_knn/B3_knn.py --train ddos_knn/train.csv --test ddos_knn/test.csv \
+  --neighbors 5 --seed 0 --output ddos_knn/taskB_knn_results.png
 ```
 
 Dependencies are listed in `requirements.txt`. Identifiers, addresses, ports,

@@ -30,6 +30,7 @@ METRICS = {
     "Linf": {"metric": "chebyshev"},
     "cosine": {"metric": "cosine"},
 }
+SCRIPT_DIR = Path(__file__).resolve().parent
 
 
 def log1p_clipped(values: np.ndarray) -> np.ndarray:
@@ -208,11 +209,11 @@ def run(args: argparse.Namespace) -> dict[str, object]:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--train", default="train.csv", help="Training CSV produced by B0")
-    parser.add_argument("--test", default="test.csv", help="Test CSV produced by B0")
+    parser.add_argument("--train", default=str(SCRIPT_DIR / "train.csv"), help="Training CSV produced by B0")
+    parser.add_argument("--test", default=str(SCRIPT_DIR / "test.csv"), help="Test CSV produced by B0")
     parser.add_argument("--neighbors", type=int, default=5)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--output", default="taskB_knn_results.png")
+    parser.add_argument("--output", default=str(SCRIPT_DIR / "taskB_knn_results.png"))
     return parser
 
 

@@ -5,7 +5,10 @@ is the all-ones vector.  The reported error is ``||x-1||_infinity``.
 """
 from fractions import Fraction
 import numpy as np
-from ._common import DATA, write_csv
+try:
+    from ._common import DATA, write_csv
+except ImportError:
+    from _common import DATA, write_csv
 from cnbu_la.systems import solve
 
 def run():

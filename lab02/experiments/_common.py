@@ -2,9 +2,13 @@
 import csv
 import random
 from pathlib import Path
+import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'data'; FIGURES=ROOT/'figures'
+SOURCE=ROOT/'src'
+if str(SOURCE) not in sys.path:
+    sys.path.insert(0, str(SOURCE))
 random.seed(3)
 DATA.mkdir(exist_ok=True); FIGURES.mkdir(exist_ok=True)
 

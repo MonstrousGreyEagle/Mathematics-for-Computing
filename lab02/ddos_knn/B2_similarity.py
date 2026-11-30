@@ -1,6 +1,7 @@
 # Lab 2 - Task B, step 2: distances and similarity for all metrics
 import numpy as np
 import pandas as pd
+from pathlib import Path
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import pairwise_distances
 from sklearn.neighbors import NearestNeighbors
@@ -8,8 +9,9 @@ from sklearn.neighbors import NearestNeighbors
 pd.set_option("display.width", 120)
 pd.set_option("display.max_columns", None)
 
-train = pd.read_csv("train.csv")
-test = pd.read_csv("test.csv")
+SCRIPT_DIR = Path(__file__).resolve().parent
+train = pd.read_csv(SCRIPT_DIR / "train.csv")
+test = pd.read_csv(SCRIPT_DIR / "test.csv")
 scaler = StandardScaler().fit(np.log1p(train.drop(columns="Label").clip(lower=0)))
 X_train = scaler.transform(np.log1p(train.drop(columns="Label").clip(lower=0)))
 X_test = scaler.transform(np.log1p(test.drop(columns="Label").clip(lower=0)))

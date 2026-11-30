@@ -3,7 +3,10 @@ import random, statistics
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from ._common import DATA,FIGURES,write_csv
+try:
+    from ._common import DATA,FIGURES,write_csv
+except ImportError:
+    from _common import DATA,FIGURES,write_csv
 from cnbu_la.apps.security import avalanche_sha256,linear_hash
 
 def measure():

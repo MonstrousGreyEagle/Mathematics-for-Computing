@@ -4,7 +4,10 @@ For each modulus n, compare the brute-force count with ``|GL_2(Z_n)|``.
 Hill encryption is ``E(p)=Kp (mod 26)``, so ``E(p+q)=E(p)+E(q)``; changing
 one plaintext block affects only its corresponding ciphertext block.
 """
-from ._common import DATA,write_csv
+try:
+    from ._common import DATA,write_csv
+except ImportError:
+    from _common import DATA,write_csv
 from cnbu_la.modular import count_invertible_2x2,count_gl2_formula
 from cnbu_la.hill import encrypt,known_plaintext_attack,to_numbers,to_text
 

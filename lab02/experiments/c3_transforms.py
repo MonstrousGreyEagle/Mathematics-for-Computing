@@ -7,7 +7,10 @@ import csv
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from ._common import DATA, FIGURES, write_csv
+try:
+    from ._common import DATA, FIGURES, write_csv
+except ImportError:
+    from _common import DATA, FIGURES, write_csv
 from cnbu_la.transforms import rotation,scaling,shear_x,reflection_x,projection_onto,det2,apply,signed_area
 
 def run():

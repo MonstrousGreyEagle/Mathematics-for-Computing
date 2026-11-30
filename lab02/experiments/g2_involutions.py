@@ -3,7 +3,10 @@
 An involution satisfies ``K^2=I (mod n)`` and is automatically invertible,
 because K itself is its inverse.
 """
-from ._common import DATA,write_csv
+try:
+    from ._common import DATA,write_csv
+except ImportError:
+    from _common import DATA,write_csv
 from cnbu_la.modular import count_involutory_2x2
 
 def run():

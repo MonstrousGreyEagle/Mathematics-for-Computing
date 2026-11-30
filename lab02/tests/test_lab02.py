@@ -1,5 +1,12 @@
 from fractions import Fraction
+from pathlib import Path
+import sys
+
 import pytest
+
+# Direct execution puts tests/ rather than the repository root on sys.path.
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
 from cnbu_la.vectors import add,dot,lin_comb,to_sparse,bits_add,bag_of_words
 from cnbu_la.geometry import norm1,norm2,norm_inf,cosine_similarity,hamming,project,nearest
@@ -103,3 +110,7 @@ def test_formula_and_contract_regressions():
     with pytest.raises(ValueError): hops_needed([[0,1],[1,0]],0,1,-1)
     incidence,_=flow_system(['A'],[('A','A')])
     assert incidence==[[0]]
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([str(Path(__file__)), *sys.argv[1:]]))

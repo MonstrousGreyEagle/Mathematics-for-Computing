@@ -1,4 +1,10 @@
 """Print selected PDF checkpoints using the public package API."""
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
 from cnbu_la.apps.security import encode,avalanche_sha256
 from cnbu_la.hill import encrypt,decrypt
 from cnbu_la.systems import solve

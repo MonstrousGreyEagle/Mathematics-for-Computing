@@ -1,9 +1,11 @@
 # Lab 2 - Task B, step 1: why and how to scale the data
 import numpy as np
 import pandas as pd
+from pathlib import Path
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
-train = pd.read_csv("train.csv")
+SCRIPT_DIR = Path(__file__).resolve().parent
+train = pd.read_csv(SCRIPT_DIR / "train.csv")
 X = train.drop(columns="Label")
 
 # 1. Ranges before scaling

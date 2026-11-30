@@ -35,6 +35,6 @@ print(df["Label"].value_counts(), "\n")
 df = df.groupby("Label").sample(n=N_PER_CLASS, random_state=0)
 train, test = train_test_split(df, test_size=0.25, random_state=0,
                                stratify=df["Label"])
-train.to_csv("train.csv", index=False)
-test.to_csv("test.csv", index=False)
+train.to_csv(SCRIPT_DIR / "train.csv", index=False)
+test.to_csv(SCRIPT_DIR / "test.csv", index=False)
 print("Train:", train.shape, " Test:", test.shape)
