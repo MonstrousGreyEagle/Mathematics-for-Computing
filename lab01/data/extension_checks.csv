@@ -1,0 +1,16 @@
+check,value,expected,matches
+monic_irreducibles_F2_degree_1,2,2,True
+monic_irreducibles_F2_degree_2,1,1,True
+monic_irreducibles_F2_degree_3,2,2,True
+monic_irreducibles_F2_degree_4,3,3,True
+monic_irreducibles_F2_degree_5,6,6,True
+inverse_x_mod_x3+x+1,"(1, 0, 1)","(1, 0, 1)",True
+gf256_57_83,193,193,True
+gf256_57_13,254,254,True
+span_rank_F2,rank=2;span=4,rank=2;span=4,True
+span_rank_F3,rank=3;span=27,rank=3;span=27,True
+span_size_equals_p_to_rank_120_samples,120,120,True
+outer_product_ranks,"1,2","1,2",True
+gradient_finite_difference_max_abs_error,2.449496161460729e-11,<1e-8,True
+negacyclic_X_times_X7,"[16, 0, 0, 0, 0, 0, 0, 0]","[16, 0, 0, 0, 0, 0, 0, 0]",True
+ntt_matches_schoolbook_1000_pairs,1000,1000,True

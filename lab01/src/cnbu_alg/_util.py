@@ -1,0 +1,23 @@
+"""Small arithmetic helpers shared by the finite-field modules."""
+
+
+def is_prime(n: int) -> bool:
+    """Return whether integer ``n`` is prime.
+
+    Pre: ``n`` is an integer.
+    Post: Returns ``True`` exactly when ``n`` is prime.
+    Raises: None.
+    Cost: O(√n) trial divisions for ``n >= 2``.
+    """
+    if n < 2:
+        return False
+    if n in (2, 3):
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+    divisor = 5
+    while divisor * divisor <= n:
+        if n % divisor == 0 or n % (divisor + 2) == 0:
+            return False
+        divisor += 6
+    return True

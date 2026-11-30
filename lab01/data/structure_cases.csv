@@ -1,0 +1,9 @@
+system,classification,closure,associative,identity,inverses,commutative,first_failure,counterexample
+"(Z5,+)",abelian group,True,True,0,True,True,none,None
+"(Z5\{0},×)",abelian group,True,True,1,True,True,none,None
+"(Z6\{0},×)",not closed,False,False,None,False,False,closure,"(2, 3)"
+Z6 (ring; +),abelian group,True,True,0,True,True,none,None
+"(Z6^×,×)",abelian group,True,True,1,True,True,none,None
+"(Z7, a⋆b=a−b)",magma,True,False,None,False,False,associativity,"(0, 0, 1)"
+"(Z7,max)",monoid,True,True,0,False,False,inverses,"(1,)"
+"strings |w|≤2, concatenation",not closed,False,False,None,False,False,closure,"('a', 'aa')"
