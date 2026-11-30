@@ -5,38 +5,43 @@ from .matrices import mat_vec
 
 def clean(text):
     """Keep uppercase A-Z letters. Cost: O(n).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation.
-Raises: ValueError for invalid input when applicable; otherwise none."""
+Pre: text is a string.
+Post: Returns uppercase A-Z characters only.
+Raise: NULL for string input."""
     return ''.join(c for c in text.upper() if 'A'<=c<='Z')
 
 
 def to_numbers(text):
-    """Convert letters to 0..25. Cost: O(n).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation.
-Raises: ValueError for invalid input when applicable; otherwise none."""
+    """Map cleaned letters by ``A=0, ..., Z=25``. Cost: O(n).
+Pre: text is a string.
+    Post: Returns the residue sequence ``ord(letter)-ord('A')`` in ``Z_26``.
+Raise: NULL for string input."""
     return [ord(c)-65 for c in clean(text)]
 
 
 def to_text(numbers):
     """Convert residues to uppercase letters. Cost: O(n).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation.
-Raises: ValueError for invalid input when applicable; otherwise none."""
+Pre: numbers is a sequence of integer residues.
+Post: Returns uppercase letters after reduction modulo 26.
+Raises: ValueError if a value cannot convert to int."""
     return ''.join(chr(int(x)%26+65) for x in numbers)
 
 
 def blocks(numbers,m):
     """Split into m-vectors, padding with X. Raises: ValueError for invalid m. Cost: O(n).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
-    if m<=0: raise ValueError("block size must be positive")
+Pre: m is a positive integer and numbers is a sequence.
+Post: Partitions into column vectors ``p in Z_26^m``; pads the last block with X=23."""
+    if not isinstance(m,int) or isinstance(m,bool) or m<=0: raise ValueError("block size must be a positive integer")
     values=list(numbers); values += [23]*((-len(values))%m)
     return [values[i:i+m] for i in range(0,len(values),m)]
 
 
 def _transform(text,K):
+    """Encrypt blocks by ``c = Kp (mod 26)`` without checking invertibility.
+
+    Each block is a column vector of letter residues; the products are reduced
+    modulo 26 and then mapped back to A=0,...,Z=25. Padding is X=23.
+    """
     m=len(K)
     if m==0 or any(len(row)!=m for row in K): raise ValueError("key must be square")
     nums=to_numbers(text); out=[]
@@ -45,26 +50,26 @@ def _transform(text,K):
 
 
 def encrypt(plaintext,K):
-    """Encrypt plaintext with an invertible mod-26 key. Raises: NotInvertibleError for unusable keys. Cost: O(blocks*m^2).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Encrypt plaintext with an invertible mod-26 key. Raises: NotInvertibleError for unusable keys. Cost: O(m·m! + B·m^2), B blocks.
+Pre: K is square and invertible modulo 26.
+Post: Returns uppercase text from ``c_j = K p_j (mod 26)``, padding with X=23."""
     inverse_mod(K,26)
     return _transform(plaintext,K)
 
 
 def decrypt(ciphertext,K):
-    """Decrypt ciphertext using K inverse. Raises: NotInvertibleError for unusable keys. Cost: O(m! + blocks*m^2).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Decrypt ciphertext using K inverse. Raises: NotInvertibleError for unusable keys. Cost: O(m*m! + blocks*m^2).
+Pre: K is square and invertible modulo 26; ciphertext length is divisible by key size.
+Post: Returns uppercase text from ``p_j = K^{-1} c_j (mod 26)``."""
     m=len(K)
     if m==0 or len(to_numbers(ciphertext))%m: raise ValueError("ciphertext length must be a multiple of key size")
     return _transform(ciphertext,inverse_mod(K,26))
 
 
 def known_plaintext_attack(plain,cipher,m):
-    """Recover an m by m Hill key from consecutive invertible plaintext windows. Raises: ValueError if none. Cost: O(windows*m!).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Recover an m by m Hill key from consecutive invertible plaintext windows. Raises: ValueError if none. Cost: O(W(m·m! + B·m^2)), W windows and B blocks.
+Pre: m > 0; cleaned plaintext/ciphertext lengths agree after X padding to m.
+Post: For each window, forms plaintext/ciphertext column matrices ``P,C`` and returns ``K = C P^{-1} (mod 26)`` when ``P`` is invertible."""
     if m<=0: raise ValueError("key size must be positive")
     Pnums=to_numbers(plain); Cnums=to_numbers(cipher)
     if len(Cnums)%m or len(Cnums)!=((len(Pnums)+m-1)//m)*m: raise ValueError("plaintext/ciphertext lengths differ")

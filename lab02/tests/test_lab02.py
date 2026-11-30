@@ -10,7 +10,8 @@ from cnbu_la.apps.network import adjacency_matrix,count_walks,hops_needed,flow_s
 from cnbu_la.apps.ml import dense_layer,least_squares,most_similar
 from cnbu_la.apps.security import encode,syndrome,correct,decode,avalanche_sha256,linear_hash
 from cnbu_la.modular import inverse_mod,NotInvertibleError,count_invertible_2x2,count_involutory_2x2,gauss_jordan_mod,count_gl2_formula
-from cnbu_la.hill import encrypt,decrypt,known_plaintext_attack
+from cnbu_la.hill import blocks,encrypt,decrypt,known_plaintext_attack
+from experiments.b3_unit_balls import _disagreement_counts,_unit_ball_point
 
 
 def test_vectors_geometry_and_representations():
@@ -21,6 +22,7 @@ def test_vectors_geometry_and_representations():
     assert (norm1([3,-4]),norm2([3,-4]),norm_inf([3,-4]))==(7,5,4)
     assert hamming('10110','11100')==2 and project([1,2,3],[1,1,1])==[Fraction(2),Fraction(2),Fraction(2)]
     assert nearest([0,0],{'A':[3,0],'B':[2,2]},'1')=='A'
+    assert nearest([0,0],{'A':[1,0],'B':[-1,0]},'2')=='B'
     with pytest.raises(ValueError): cosine_similarity([0],[1])
 
 
@@ -86,3 +88,18 @@ def test_remaining_handout_checkpoints():
     with pytest.raises(ValueError,match='unit pivot'): gauss_jordan_mod(B,26)
     assert [count_gl2_formula(p) for p in (2,3,5,7,13)]==[6,48,480,2016,26208]
     assert all(count_invertible_2x2(n)==count_gl2_formula(n) for n in range(2,31))
+
+
+def test_b3_seeded_experiment_checkpoint():
+    assert list(_disagreement_counts().values())==[101,107,199,264]
+
+
+def test_formula_and_contract_regressions():
+    # A p-unit-ball boundary uses exponent 2/p; p=1/2 gives the p=1/2 curve.
+    x,y=_unit_ball_point(3.141592653589793/4,.5)
+    assert x==pytest.approx(.25) and y==pytest.approx(.25)
+    with pytest.raises(ValueError): mat_pow([[1]],1.5)
+    with pytest.raises(ValueError): blocks([1,2],2.5)
+    with pytest.raises(ValueError): hops_needed([[0,1],[1,0]],0,1,-1)
+    incidence,_=flow_system(['A'],[('A','A')])
+    assert incidence==[[0]]

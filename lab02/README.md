@@ -15,7 +15,11 @@ make PYTHON=.venv/bin/python experiments
 make PYTHON=.venv/bin/python report
 ```
 
-Experiments regenerate CSVs in `data/` and plots in `figures/`. The report source is `report/lab02_report.tex`; `make report` compiles it to `report/report.pdf` with Tectonic.
+Experiments regenerate CSVs in `data/` and plots in `figures/`. Edit `report/academic.docx` as the report master; `make report` refreshes the code-derived checkpoint table and experiment figures, renders the academic DOCX with the checkpoint table to PDF, appends the four experiment figure PDFs, and writes the single combined `report/report.pdf`. It then generates `report/lab02_report.tex` from that PDF using a `pdfpages` wrapper so the TeX source retains the report, checkpoints, and figures together. Install the optional DOCX dependencies with `make install`.
+
+The B.4 high-dimensional measurements in the CSV, figure, and report checkpoint table are seeded Monte Carlo sample estimates. They illustrate the expected trends and scale, so the handout's numerical checkpoint values are approximate and may differ slightly with the sample sequence.
+
+Each `make report` run commits all current files under `lab02/` except `report/report.pdf`, then builds the PDF with that commit hash on its first page. The commit is local; push it separately if you want it sent to the configured GitHub remote. Automatic report commits use this repository's configured Git author.
 
 ## Layout
 

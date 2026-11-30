@@ -9,25 +9,25 @@ H=[[P[j][i] for j in range(4)]+[int(i==j) for j in range(3)] for i in range(3)]
 
 
 def encode(message):
-    """Encode four bits as Hamming(7,4). Raises: ValueError for invalid message. Cost: O(1).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Encode ``m`` as ``c=mG (mod 2)`` in the Hamming(7,4) code. Cost: O(1).
+Pre: message contains exactly four bits.
+Post: Returns the seven-bit codeword. Raises: ValueError for invalid message."""
     if len(message)!=4 or any(x not in (0,1) for x in message): raise ValueError("message must contain four bits")
     return [sum(message[i]*G[i][j] for i in range(4))%2 for j in range(7)]
 
 
 def syndrome(word):
-    """Return H word over F2. Raises: ValueError unless length seven bits. Cost: O(1).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Compute syndrome ``s_i=sum_j H_ij word_j (mod 2)``. Cost: O(1).
+Pre: word contains exactly seven bits.
+Post: Returns ``Hw`` over ``F_2``. Raises: ValueError unless length seven bits."""
     if len(word)!=7 or any(x not in (0,1) for x in word): raise ValueError("word must contain seven bits")
     return [sum(H[i][j]*word[j] for j in range(7))%2 for i in range(3)]
 
 
 def correct(word):
-    """Correct a single-bit error, returning (word, index), or (word,None). Raises: ValueError for invalid word. Cost: O(1).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Use ``s=Hw``; if ``s`` equals column ``j`` of ``H``, flip bit ``j``. Cost: O(1).
+Pre: word contains exactly seven bits.
+Post: Returns the corrected word and bit index, or None when syndrome is zero/unrecognized. Raises: ValueError for invalid word."""
     s=syndrome(word); out=list(word)
     if not any(s): return out,None
     for j in range(7):
@@ -37,15 +37,15 @@ Post: Returns the result of the stated operation."""
 
 def decode(word):
     """Correct then return four message bits. Raises: ValueError for invalid word. Cost: O(1).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+Pre: word contains exactly seven bits.
+Post: Returns the first four bits after single-error correction."""
     return correct(word)[0][:4]
 
 
 def avalanche_sha256(data,i):
-    """Return output bit changes after flipping data bit i (LSB-first within each byte). Raises: ValueError for bad index. Cost: O(|data|).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Return ``d_H(SHA256(data),SHA256(data⊕e_i))`` (LSB-first bit index). Cost: O(|data|).
+Pre: data is bytes and 0 <= i < 8*len(data), with bit indices LSB-first per byte.
+Post: Counts differing digest bits via XOR and popcount. Raises: ValueError for bad index."""
     bits=len(data)*8
     if not 0<=i<bits: raise ValueError("bit index out of range")
     altered=bytearray(data); altered[i//8]^=1 << (i%8)
@@ -54,8 +54,8 @@ Post: Returns the result of the stated operation."""
 
 
 def linear_hash(M,x):
-    """Return Mx over F2. Raises: ValueError on shape mismatch/nonbits. Cost: O(rows*columns).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Return ``h(x)=Mx`` over ``F_2``; hence ``h(x+e_i)+h(x)=M e_i``, column i. Cost: O(rows*columns).
+Pre: M and x are binary-valued and M columns equal len(x).
+Post: Returns Mx over F2. Raises: ValueError for nonbits or a shape mismatch."""
     if any(v not in (0,1) for row in M for v in row) or any(v not in (0,1) for v in x): raise ValueError("entries must be bits")
     return [v%2 for v in mat_vec(M,x)]

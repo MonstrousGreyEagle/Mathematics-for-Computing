@@ -8,8 +8,8 @@ class NotInvertibleError(ValueError):
 
 def det_int(A):
     """Return integer determinant by cofactor expansion. Raises: ValueError unless square. Cost: O(n!).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+Pre: A is square.
+Post: Returns the integer determinant by cofactor expansion."""
     n=len(A)
     if any(len(r)!=n for r in A): raise ValueError("matrix must be square")
     if n==0: return 1
@@ -18,9 +18,9 @@ Post: Returns the result of the stated operation."""
 
 
 def adjugate(A):
-    """Return adjugate matrix. Raises: ValueError unless square. Cost: O(n^2 * n!).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Return adjugate matrix. Raises: ValueError unless square. Cost: O(n*n!).
+Pre: A is square.
+Post: Returns the transposed cofactor matrix."""
     n=len(A)
     if any(len(r)!=n for r in A): raise ValueError("matrix must be square")
     if n==1: return [[1]]
@@ -29,16 +29,16 @@ Post: Returns the result of the stated operation."""
 
 def is_invertible_mod(A,n):
     """Return whether det(A) is a unit mod n. Raises: ValueError for n<=1. Cost: O(size!).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+Pre: A is square and n > 1.
+Post: Returns whether gcd(det(A),n)=1."""
     if n<=1: raise ValueError("modulus must exceed one")
     return math.gcd(det_int(A),n)==1
 
 
 def inverse_mod(A,n):
-    """Return A inverse modulo n. Raises: NotInvertibleError with det/gcd. Cost: O(size!).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+    """Return A inverse modulo n. Raises: NotInvertibleError with det/gcd. Cost: O(size*size!).
+Pre: A is square and n > 1.
+Post: Returns A inverse modulo n."""
     if n<=1: raise ValueError("modulus must exceed one")
     d=det_int(A); g=math.gcd(d,n)
     if g!=1: raise NotInvertibleError(f"det={d}, gcd(det,n)={g}; matrix is not invertible modulo {n}")
@@ -47,8 +47,8 @@ Post: Returns the result of the stated operation."""
 
 def gauss_jordan_mod(A,n):
     """Naive Gauss-Jordan using unit pivots only. Raises: ValueError if no unit pivot. Cost: O(n^3).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation."""
+Pre: A is square and n > 1.
+Post: Returns the modular inverse using unit pivots."""
     if n<=1: raise ValueError("modulus must exceed one")
     size=len(A)
     if any(len(r)!=size for r in A): raise ValueError("matrix must be square")
@@ -65,18 +65,18 @@ Post: Returns the result of the stated operation."""
 
 def count_invertible_2x2(n):
     """Brute-force invertible 2x2 matrices modulo n. Cost: O(n^4).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation.
-Raises: ValueError for invalid input when applicable; otherwise none."""
+Pre: n > 1.
+Post: Returns the brute-force count of invertible 2x2 matrices modulo n.
+Raises: ValueError if n <= 1."""
     if n<=1: raise ValueError("modulus must exceed one")
     return sum(math.gcd((a*d-b*c),n)==1 for a in range(n) for b in range(n) for c in range(n) for d in range(n))
 
 
 def count_involutory_2x2(n):
     """Brute-force matrices K with K^2=I modulo n. Cost: O(n^4).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation.
-Raises: ValueError for invalid input when applicable; otherwise none."""
+Pre: n > 1.
+Post: Returns the count of K with K^2=I modulo n.
+Raises: ValueError if n <= 1."""
     if n<=1: raise ValueError("modulus must exceed one")
     return sum((a*a+b*c-1)%n==0 and (a*b+b*d)%n==0 and (c*a+d*c)%n==0 and (c*b+d*d-1)%n==0
                for a in range(n) for b in range(n) for c in range(n) for d in range(n))
@@ -84,9 +84,9 @@ Raises: ValueError for invalid input when applicable; otherwise none."""
 
 def count_gl2_formula(n):
     """Return |GL2(Z_n)| from prime factorization/CRT. Cost: O(sqrt(n)).
-Pre: Inputs satisfy the operation's mathematical domain and shape.
-Post: Returns the result of the stated operation.
-Raises: ValueError for invalid input when applicable; otherwise none."""
+Pre: n > 1.
+Post: Returns |GL2(Z_n)| by prime factorization and CRT.
+Raises: ValueError if n <= 1."""
     if n<=1: raise ValueError("modulus must exceed one")
     rem=n; result=1; p=2
     while p*p<=rem:
