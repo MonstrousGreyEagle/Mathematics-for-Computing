@@ -19,7 +19,7 @@ Experiments regenerate CSVs in `data/` and plots in `figures/`. Edit `report/aca
 
 The B.4 high-dimensional measurements in the CSV, figure, and report checkpoint table are seeded Monte Carlo sample estimates. They illustrate the expected trends and scale, so the handout's numerical checkpoint values are approximate and may differ slightly with the sample sequence.
 
-Run `make report` on branch `lab02` to refresh the experiment artifacts, commit the current Lab 02 source inputs, and build `report/report.pdf` with that source commit hash and its GitHub commit link on the first page. The generated `report/report.pdf` is removed from Git tracking and is intentionally excluded from the source commit; the PDF remains available in the working tree after the build. The commit is local until pushed.
+Run `make report` on branch `lab02` to refresh the experiment artifacts, commit the current Lab 02 source inputs, push the source commit to GitHub, and build `report/report.pdf` with that source commit hash and its GitHub commit link on the first page. The generated `report/report.pdf` is removed from Git tracking and intentionally excluded from the source commit; it remains in the working tree after the build. For authentication, put a GitHub token with repository write access in `~/git_token`. The script reads it only through a temporary Git askpass helper and never stores it in the remote URL.
 
 ## Layout
 

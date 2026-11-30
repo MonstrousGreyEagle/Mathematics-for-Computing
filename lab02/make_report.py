@@ -1,11 +1,13 @@
 """Build the PDF from academic.docx and a checkpoint table computed by the code."""
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import re
 from fractions import Fraction
+from urllib.parse import urlsplit
 
 import mammoth
 from docx import Document
@@ -333,15 +335,64 @@ def commit_report_inputs() -> str:
         cwd=repo_root, check=True,
     )
     subprocess.run(
-        ["git", "commit", "-m", "Build Lab 02 report source"], cwd=repo_root, check=True
+        ["git", "commit", "--allow-empty", "-m", "Build Lab 02 report source"],
+        cwd=repo_root, check=True,
     )
     return subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=repo_root, text=True
     ).strip()
 
 
+def require_github_token() -> Path:
+    """Check for the local GitHub token without displaying or retaining its value."""
+    token_path = Path.home() / "git_token"
+    if not token_path.is_file() or not token_path.read_text(encoding="utf-8").strip():
+        raise RuntimeError("Add a non-empty GitHub token to ~/git_token before running make report")
+    return token_path
+
+
+def push_report_commit(repo_root: Path) -> None:
+    """Push lab02 using the PAT in ~/git_token without storing or displaying it."""
+    require_github_token()
+
+    remote = subprocess.check_output(
+        ["git", "remote", "get-url", "origin"], cwd=repo_root, text=True
+    ).strip()
+    parsed_remote = urlsplit(remote)
+    if parsed_remote.scheme != "https" or parsed_remote.hostname != "github.com":
+        raise RuntimeError("origin must be a credential-free HTTPS GitHub URL")
+    if parsed_remote.username or parsed_remote.password:
+        raise RuntimeError("Remove credentials from origin; make report reads the token from ~/git_token")
+
+    askpass_source = """#!/usr/bin/env python3
+from pathlib import Path
+import sys
+
+prompt = sys.argv[1].lower()
+if "username" in prompt:
+    print("x-access-token")
+elif "password" in prompt:
+    token = (Path.home() / "git_token").read_text(encoding="utf-8").strip()
+    sys.stdout.write(token)
+else:
+    sys.exit(1)
+"""
+    with tempfile.TemporaryDirectory(prefix="lab02-git-auth-") as temporary_directory:
+        askpass = Path(temporary_directory) / "askpass.py"
+        askpass.write_text(askpass_source, encoding="utf-8")
+        askpass.chmod(0o700)
+        environment = os.environ.copy()
+        environment["GIT_ASKPASS"] = str(askpass)
+        environment["GIT_TERMINAL_PROMPT"] = "0"
+        subprocess.run(
+            ["git", "-c", "credential.helper=", "push", "origin", "HEAD:refs/heads/lab02"],
+            cwd=repo_root, env=environment, check=True,
+        )
+
+
 def main() -> None:
     """Build the report PDF with a hash of current lab files excluding the PDF."""
+    require_github_token()
     if not DOCX.exists():
         raise FileNotFoundError(f"Missing editable report source: {DOCX}")
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
@@ -361,6 +412,7 @@ def main() -> None:
     (REPORT / "checkpoint.pdf").unlink(missing_ok=True)
     write_tex_from_pdf()
     commit = commit_report_inputs()
+    push_report_commit(ROOT.parent)
     commit_url = github_commit_url(commit, ROOT.parent)
     report_doc = Document(DOCX)
     _remove_generated_frontmatter(report_doc)
