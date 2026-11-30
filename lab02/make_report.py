@@ -9,6 +9,8 @@ from fractions import Fraction
 
 import mammoth
 from docx import Document
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 
 ROOT = Path(__file__).resolve().parent
 REPORT = ROOT / "report"
@@ -177,11 +179,14 @@ def _remove_generated_frontmatter(doc) -> None:
         "CNBU101: Mathematics for Computing — Lab 02",
         "Checkpoint summary",
         "Checkpoint summary — values computed from code",
+        "report.pdf is generated after this commit and intentionally excluded from it.",
     }
     for paragraph in list(doc.paragraphs):
         if (paragraph.text in generated_text
-                or paragraph.text.startswith("Source commit: ")
-                or paragraph.text.startswith("Based on commit ")):
+                or paragraph.text.startswith((
+                    "Source commit: ", "GitHub commit: ",
+                    "Source files SHA-256: ", "Based on commit "
+                ))):
             paragraph._element.getparent().remove(paragraph._element)
     for table in list(doc.tables):
         if (len(table.rows) and len(table.columns) == 2
@@ -190,15 +195,46 @@ def _remove_generated_frontmatter(doc) -> None:
             table._tbl.getparent().remove(table._tbl)
 
 
-def _insert_generated_frontmatter(doc, revision_label: str, rows: list[tuple[str, str]]) -> None:
-    """Insert title, revision, and code-derived checkpoint table before Part A."""
+def _insert_hyperlink(paragraph, label: str, url: str) -> None:
+    """Add a clickable external hyperlink to a Word paragraph."""
+    relationship_id = paragraph.part.relate_to(
+        url,
+        "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+        is_external=True,
+    )
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), relationship_id)
+    run = OxmlElement("w:r")
+    properties = OxmlElement("w:rPr")
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "0563C1")
+    properties.append(color)
+    underline = OxmlElement("w:u")
+    underline.set(qn("w:val"), "single")
+    properties.append(underline)
+    run.append(properties)
+    text = OxmlElement("w:t")
+    text.text = label
+    run.append(text)
+    hyperlink.append(run)
+    paragraph._p.append(hyperlink)
+
+
+def _insert_generated_frontmatter(doc, commit: str, commit_url: str,
+                                  rows: list[tuple[str, str]]) -> None:
+    """Insert title, source commit, and code-derived checkpoint table before Part A."""
     anchor = next(
         p for p in doc.paragraphs
         if p.style.name.startswith("Heading") and p.text.startswith("A:")
     )
     title = "CNBU101: Mathematics for Computing — Lab 02"
     anchor.insert_paragraph_before(title, style="Title")
-    anchor.insert_paragraph_before(revision_label)
+    anchor.insert_paragraph_before(f"Source commit: {commit}")
+    link_paragraph = anchor.insert_paragraph_before("GitHub commit: ")
+    _insert_hyperlink(link_paragraph, commit_url, commit_url)
+    anchor.insert_paragraph_before(
+        "report.pdf is generated after this commit and intentionally excluded from it."
+    )
     anchor.insert_paragraph_before("Checkpoint summary — values computed from code", style="Heading 1")
     table = doc.add_table(rows=0, cols=2)
     table.style = "Table Grid"
@@ -247,50 +283,57 @@ def write_tex_from_pdf() -> None:
     )
 
 
-def commit_report_inputs() -> str:
-    """Commit the current lab tree except report.pdf and return that commit hash.
+def github_commit_url(commit: str, repo_root: Path) -> str:
+    """Return the origin GitHub commit URL without exposing remote credentials."""
+    remote = subprocess.check_output(
+        ["git", "remote", "get-url", "origin"], cwd=repo_root, text=True
+    ).strip()
+    match = re.match(r"^(?:https?://)?(?:[^/@]+@)?([^/:]+)[:/]([^#]+)$", remote)
+    if not match:
+        raise RuntimeError("Could not determine the GitHub repository URL from origin")
+    host, repository = match.groups()
+    repository = repository.removesuffix(".git").strip("/")
+    if host.lower() not in {"github.com", "www.github.com"}:
+        raise RuntimeError("origin is not a GitHub repository")
+    return f"https://github.com/{repository}/commit/{commit}"
 
-    An empty commit is made when inputs have not changed so each report build
-    gets its own source revision. Staged changes outside this lab are rejected
-    to prevent an automatic report build from committing unrelated work.
-    """
+
+def commit_report_inputs() -> str:
+    """Commit Lab 02 inputs on lab02, keeping the generated PDF out of Git."""
     repo_root = Path(subprocess.check_output(
         ["git", "rev-parse", "--show-toplevel"], cwd=ROOT, text=True
     ).strip())
+    branch = subprocess.check_output(
+        ["git", "branch", "--show-current"], cwd=repo_root, text=True
+    ).strip()
+    if branch != "lab02":
+        raise RuntimeError(f"make report must run on branch lab02 (current branch: {branch})")
     lab_path = ROOT.relative_to(repo_root).as_posix()
     pdf_path = f"{lab_path}/report/report.pdf"
-
     staged_paths = subprocess.check_output(
-        ["git", "diff", "--cached", "--name-only", "-z"],
-        cwd=repo_root,
-    ).decode().split("\0")
+        ["git", "diff", "--cached", "--name-only", "-z"], cwd=repo_root
+    ).decode("utf-8", errors="surrogateescape").split("\0")
     unrelated = [path for path in staged_paths if path and not (
         path == lab_path or path.startswith(f"{lab_path}/")
     )]
     if unrelated:
-        raise RuntimeError(
-            "Refusing to commit unrelated staged paths: " + ", ".join(unrelated)
-        )
+        raise RuntimeError("Refusing to commit unrelated staged paths: " + ", ".join(unrelated))
 
+    # Remove any formerly tracked report artifact from the new tree while retaining
+    # the locally generated file. It will be recreated after this source commit.
+    tracked_pdf = subprocess.run(
+        ["git", "ls-files", "--error-unmatch", "--", pdf_path],
+        cwd=repo_root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    ).returncode == 0
+    if tracked_pdf:
+        subprocess.run(["git", "rm", "--cached", "-f", "--", pdf_path],
+                       cwd=repo_root, check=True)
     subprocess.run(
         ["git", "add", "-A", "--", lab_path, f":(exclude){pdf_path}"],
-        cwd=repo_root,
-        check=True,
+        cwd=repo_root, check=True,
     )
-    # A previously staged report PDF must remain excluded as well.
-    pdf_is_staged = subprocess.run(
-        ["git", "diff", "--cached", "--quiet", "--", pdf_path], cwd=repo_root
-    ).returncode != 0
-    if pdf_is_staged:
-        subprocess.run(
-            ["git", "restore", "--staged", "--", pdf_path],
-            cwd=repo_root,
-            check=True,
-        )
     subprocess.run(
-        ["git", "commit", "--allow-empty", "-m", "Build Lab 02 report"],
-        cwd=repo_root,
-        check=True,
+        ["git", "commit", "-m", "Build Lab 02 report source"], cwd=repo_root, check=True
     )
     return subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=repo_root, text=True
@@ -298,7 +341,7 @@ def commit_report_inputs() -> str:
 
 
 def main() -> None:
-    """Commit report inputs and build a PDF labeled with the new commit hash."""
+    """Build the report PDF with a hash of current lab files excluding the PDF."""
     if not DOCX.exists():
         raise FileNotFoundError(f"Missing editable report source: {DOCX}")
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
@@ -315,14 +358,13 @@ def main() -> None:
     if missing:
         raise FileNotFoundError(f"Missing experiment figures: {missing}")
 
-    # The TeX wrapper is stable and belongs to the committed source inputs;
-    # report.pdf itself is the sole generated artifact kept out of the commit.
     (REPORT / "checkpoint.pdf").unlink(missing_ok=True)
     write_tex_from_pdf()
     commit = commit_report_inputs()
+    commit_url = github_commit_url(commit, ROOT.parent)
     report_doc = Document(DOCX)
     _remove_generated_frontmatter(report_doc)
-    _insert_generated_frontmatter(report_doc, f"Source commit: {commit}", rows)
+    _insert_generated_frontmatter(report_doc, commit, commit_url, rows)
 
     # Render the academic DOCX and its checkpoint table together. Append the
     # current experiment figure PDFs to produce the single report artifact.
